@@ -1,0 +1,13 @@
+{
+  "item.atfw.boba": "Boba",
+  "item.atfw.capicua_starch": "Capicua Starch",
+  "item.atfw.cassava_root": "Cassava Root",
+
+  "class.atfw.warrior": "Warrior",
+  "class.atfw.sword_cultivator": "Sword Cultivator",
+  "class.atfw.mage": "Mage",
+  "class.atfw.archer": "Archer",
+  "class.atfw.gunner": "Gunner",
+  "class.atfw.tamer": "Tamer",
+  "class.atfw.summoner": "Summoner"
+}
