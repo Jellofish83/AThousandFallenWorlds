@@ -3,6 +3,8 @@ package com.github.jellofish83.fallenworlds.core.registry;
 import com.github.jellofish83.fallenworlds.FallenWorlds;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -18,6 +20,8 @@ public class ModItems {
             ITEMS.register("capicua_starch", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CASSAVA_ROOT =
             ITEMS.register("cassava_root", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<SwordItem> WARHAMMER = ITEMS.register("warhammer",
+            () -> new SwordItem(Tiers.IRON, 22, -3.2F, new Item.Properties()));
 
     public static void addCreative(BuildCreativeModeTabContentsEvent event) {
         if(event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
@@ -30,6 +34,10 @@ public class ModItems {
 
         if(event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CASSAVA_ROOT);
+        }
+
+        if(event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(WARHAMMER);
         }
     }
     public static void register(IEventBus eventBus) {

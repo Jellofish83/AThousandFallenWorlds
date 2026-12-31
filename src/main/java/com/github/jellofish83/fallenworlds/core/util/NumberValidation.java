@@ -1,6 +1,6 @@
 package com.github.jellofish83.fallenworlds.core.util;
 
-public class NumberValidation {
+public final class NumberValidation {
     private NumberValidation() {}
 
     public static void requireNonNegative(double value, String name) {

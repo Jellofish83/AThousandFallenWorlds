@@ -12,8 +12,9 @@ import java.util.Map;
 
 public class ModItemTags {
     // Assigning tags to the weapons, armor, and other things so that it's easier to identify
-    public static final Map<PlayerClass, TagKey<Item>> WEAPONS = new EnumMap<>(PlayerClass.class);
-    public static final Map<PlayerClass, TagKey<Item>> ARMOR = new EnumMap<>(PlayerClass.class);
+    // This just creates tags, but to add items to that tag, JSON will be needed based on the path specified
+    private static final Map<PlayerClass, TagKey<Item>> WEAPONS = new EnumMap<>(PlayerClass.class);
+    private static final Map<PlayerClass, TagKey<Item>> ARMOR = new EnumMap<>(PlayerClass.class);
     public static final TagKey<Item> BOBA_AMMO = create("ammo/boba");
     public static final TagKey<Item> QI_WEAPONS = create("weapon_types/qi");
     public static final TagKey<Item> ENERGY_WEAPONS = create("weapon_types/energy");

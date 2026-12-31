@@ -22,10 +22,7 @@ class WeaponDefinitionParserTest {
                 }
                 """;
 
-        WeaponDefinition weapon =
-                WeaponDefinitionParser.parse(
-                        JsonParser.parseString(json)
-                );
+        WeaponDefinition weapon = WeaponDefinitionParser.parse(JsonParser.parseString(json));
 
         assertEquals(25.0, weapon.attackDamage());
         assertEquals(0.8, weapon.attackSpeed());
@@ -45,10 +42,7 @@ class WeaponDefinitionParserTest {
                 }
                 """;
 
-        WeaponDefinition weapon =
-                WeaponDefinitionParser.parse(
-                        JsonParser.parseString(json)
-                );
+        WeaponDefinition weapon = WeaponDefinitionParser.parse(JsonParser.parseString(json));
 
         assertEquals(0.0, weapon.armorPenetration());
         assertEquals(0.0, weapon.criticalChance());
@@ -60,14 +54,8 @@ class WeaponDefinitionParserTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new WeaponDefinition(
-                        -10.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        1.5
-                )
-        );
+                () -> new WeaponDefinition(-10.0, 1.0, 0.0, 0.0,
+                        1.5));
     }
 
     @Test
@@ -75,14 +63,8 @@ class WeaponDefinitionParserTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new WeaponDefinition(
-                        10.0,
-                        1.0,
-                        0.0,
-                        1.5,
-                        1.5
-                )
-        );
+                () -> new WeaponDefinition(10.0, 1.0, 0.0, 1.5,
+                        1.5));
     }
 
     @Test
@@ -97,12 +79,7 @@ class WeaponDefinitionParserTest {
                 }
                 """;
 
-        assertThrows(
-                JsonParseException.class,
-                () -> WeaponDefinitionParser.parse(
-                        JsonParser.parseString(json)
-                )
-        );
+        assertThrows(JsonParseException.class, () -> WeaponDefinitionParser.parse(JsonParser.parseString(json)));
     }
 
     @Test
@@ -119,12 +96,7 @@ class WeaponDefinitionParserTest {
                 }
                 """;
 
-        assertThrows(
-                JsonParseException.class,
-                () -> WeaponDefinitionParser.parse(
-                        JsonParser.parseString(json)
-                )
-        );
+        assertThrows(JsonParseException.class, () -> WeaponDefinitionParser.parse(JsonParser.parseString(json)));
     }
 
     @Test
@@ -140,11 +112,6 @@ class WeaponDefinitionParserTest {
                 }
                 """;
 
-        assertThrows(
-                JsonParseException.class,
-                () -> WeaponDefinitionParser.parse(
-                        JsonParser.parseString(json)
-                )
-        );
+        assertThrows(JsonParseException.class, () -> WeaponDefinitionParser.parse(JsonParser.parseString(json)));
     }
 }
