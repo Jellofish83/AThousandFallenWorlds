@@ -1,0 +1,11 @@
+{
+  "format_version": 1,
+
+  "attributes": {
+    "attack_damage": 8.0,
+    "attack_speed": 1.6,
+    "armor_penetration": 0.2,
+    "critical_chance": 0.08,
+    "critical_multiplier": 1.5
+  }
+}

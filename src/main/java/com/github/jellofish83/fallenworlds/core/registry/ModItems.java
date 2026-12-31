@@ -26,6 +26,9 @@ public class ModItems {
 
         if(event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(CAPICUA_STARCH);
+        }
+
+        if(event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(CASSAVA_ROOT);
         }
     }

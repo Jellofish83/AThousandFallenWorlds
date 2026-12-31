@@ -1,9 +1,9 @@
 package com.github.jellofish83.fallenworlds.combat.defense;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 public class DefenseCalculatorTest {
@@ -54,15 +54,13 @@ public class DefenseCalculatorTest {
 
     @Test
     void zeroBalancingConstantIsRejected() {
-        assertThrows(
-                IllegalArgumentException.class, () ->
-                        DefenseCalculator.damageReduction(100.0, 0.0));
+        assertThrows(IllegalArgumentException.class, () ->
+                DefenseCalculator.damageReduction(100.0, 0.0));
     }
 
     @Test
     void invalidNumericalInputsAreRejected() {
-        assertThrows(
-                IllegalArgumentException.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                         DefenseCalculator.applyDefense(Double.NaN, 100.0, 100.0));
     }
 }
