@@ -2,20 +2,27 @@ package com.github.jellofish83.fallenworlds.core.command;
 
 import com.github.jellofish83.fallenworlds.core.data.ModDefinitions;
 import com.github.jellofish83.fallenworlds.core.registry.ModItemTags;
+import com.github.jellofish83.fallenworlds.core.util.NumberFormatting;
 import com.github.jellofish83.fallenworlds.equipment.definition.WeaponDefinition;
 import com.github.jellofish83.fallenworlds.player.classsystem.PlayerClass;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.entries.CompositeEntryBase;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.w3c.dom.Attr;
 
 import java.util.Optional;
 
@@ -32,7 +39,8 @@ public class ModCommands {
                                                 SharedSuggestionProvider.suggestResource(ModDefinitions.WEAPONS.ids(), builder))
                                                 .executes(context ->
                                                         inspectWeapon(context.getSource(), ResourceLocationArgument.getId(context, "id")))))
-                        .then(Commands.literal("held").executes(context -> inspectHeldItem(context.getSource())))));
+                        .then(Commands.literal("held").executes(context -> inspectHeldItem(context.getSource())))
+                        .then(Commands.literal("attributes").executes(context -> inspectAttributes(context.getSource())))));
     }
 
     private static int listWeapons(CommandSourceStack source) {
@@ -66,8 +74,7 @@ public class ModCommands {
         ItemStack itemStack = player.getMainHandItem();
 
         if (itemStack.isEmpty()) {
-            source.sendFailure(Component.literal("You are not holding an item"));
-
+            source.sendFailure(Component.translatable("command.atfw.debug.held.empty"));
             return 0;
         }
 
@@ -75,41 +82,109 @@ public class ModCommands {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
 
         if (id == null) {
-            source.sendFailure(Component.literal("Unable to retrieve item registry ID."));
-
+            source.sendFailure(Component.translatable("command.atfw.debug.held.no_id"));
             return 0;
         }
 
-        StringBuilder message = new StringBuilder();
+        MutableComponent message = Component.empty();
 
-        message.append("[ATFW] Held Item Information");
-        message.append("\nItem: ").append(itemStack.getHoverName().getString());
-        message.append("\nRegistry ID: ").append(id);
-        message.append("\nCount: ").append(itemStack.getCount());
+        message.append(Component.translatable("command.atfw.debug.held.header")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        // Passing itemStack.getHoverName() directly preserves the item's own localization & rarity color
+        message.append("\n").append(Component.translatable("command.atfw.debug.held.item", itemStack.getHoverName()));
+        message.append("\n").append(Component.translatable("command.atfw.debug.held.id", id.toString()));
+        message.append("\n").append(Component.translatable("command.atfw.debug.held.count", itemStack.getCount()));
 
         if (itemStack.isDamageableItem()) {
             int maximumDurability = itemStack.getMaxDamage();
             int remainingDurability = maximumDurability - itemStack.getDamageValue();
-
-            message.append("\nDurability: ").append(remainingDurability).append(" / ").append(maximumDurability);
+            message.append("\n").append(Component.translatable("command.atfw.debug.held.durability", remainingDurability, maximumDurability));
         } else {
-            message.append("\nDurability: N/A");
+            message.append("\n").append(Component.translatable("command.atfw.debug.held.durability.na"));
         }
 
-        message.append("\n\nClass Type");
+        message.append("\n\n").append(Component.translatable("command.atfw.debug.held.class_header"));
 
         for (PlayerClass playerClass : PlayerClass.values()) {
             boolean compatible = itemStack.is(ModItemTags.weapon(playerClass));
+            Component className = Component.translatable(playerClass.getTranslationKey());
+            Component status = Component.translatable(compatible ? "command.atfw.common.true" : "command.atfw.common.false");
 
-            message.append("\n").append(playerClass.getId()).append(": ").append(compatible);
+            message.append("\n").append(Component.translatable("command.atfw.debug.held.entry", className, status));
         }
 
-        message.append("\n\nWeapon Type");
+        message.append("\n\n").append(Component.translatable("command.atfw.debug.held.weapon_type_header"));
 
-        message.append("\nHeavy Melee: ").append(itemStack.is(ModItemTags.HEAVY_MELEE_WEAPONS));
-        message.append("\nEnergy Weapon: ").append(itemStack.is(ModItemTags.ENERGY_WEAPONS));
-        message.append("\nQi Weapon: ").append(itemStack.is(ModItemTags.QI_WEAPONS));
-        source.sendSuccess(() -> Component.literal(message.toString()), false);
+        appendTagLine(message, "command.atfw.weapon_type.heavy_melee", itemStack.is(ModItemTags.HEAVY_MELEE_WEAPONS));
+        appendTagLine(message, "command.atfw.weapon_type.energy", itemStack.is(ModItemTags.ENERGY_WEAPONS));
+        appendTagLine(message, "command.atfw.weapon_type.qi", itemStack.is(ModItemTags.QI_WEAPONS));
+
+        source.sendSuccess(() -> message, false);
+
+        return 1;
+    }
+
+    private static void appendTagLine(MutableComponent message, String typeKey, boolean matches) {
+        Component typeName = Component.translatable(typeKey);
+        Component status = Component.translatable(matches ? "command.atfw.common.true" : "command.atfw.common.false");
+        message.append("\n").append(Component.translatable("command.atfw.debug.held.entry", typeName, status));
+    }
+
+    private static int inspectAttributes(CommandSourceStack source) throws CommandSyntaxException{
+        ServerPlayer player = source.getPlayerOrException();
+        MutableComponent message = Component.empty();
+
+        message.append(Component.translatable("command.atfw.debug.attributes.header")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        float currentHealth = player.getHealth();
+        float maxHealth = player.getMaxHealth();
+
+        message.append("\n\n")
+                .append(Component.translatable("command.atfw.debug.attributes.health", currentHealth, maxHealth));
+
+        double baseAttackDamage = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+        double currentAttackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+
+        message.append("\n").append(Component.translatable("command.atfw.debug.attack_damage")).append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.base_damage", baseAttackDamage));
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.current_damage", currentAttackDamage));
+
+        double baseAttackSpeed = player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
+        double currentAttackSpeed = player.getAttributeValue(Attributes.ATTACK_SPEED);
+
+        message.append("\n").append(Component.translatable("command.atfw.debug.attack_speed")).append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.base_attack_speed", baseAttackSpeed));
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.current_attack_speed", currentAttackSpeed));
+
+        double currentArmor = player.getAttributeValue(Attributes.ARMOR);
+
+        message.append("\n").append(Component.translatable("command.atfw.debug.attributes.armor", currentArmor));
+
+        double currentArmorToughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.armor_toughness", currentArmorToughness));
+
+        double currentKBResistance = player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.knockback_resistance", NumberFormatting.percentage(currentKBResistance)));
+
+        double currentSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.speed", NumberFormatting.format(currentSpeed)));
+
+        double currentLuck = player.getAttributeValue(Attributes.LUCK);
+
+        message.append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.luck", currentLuck));
+
+        source.sendSuccess(() -> message, false);
 
         return 1;
     }
