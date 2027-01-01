@@ -194,12 +194,13 @@ public class ModCommands {
         return 1;
     }
 
-    public static int inspectModifiers(CommandSourceStack source) throws CommandSyntaxException {
+    private static int inspectModifiers(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ItemStack itemStack = player.getMainHandItem();
 
         if(itemStack.isEmpty()) {
             source.sendFailure(Component.translatable("command.atfw.debug.modifiers.empty_hand"));
+
             return 0;
         }
 
@@ -207,14 +208,17 @@ public class ModCommands {
         MutableComponent message = Component.empty();
         Item item = itemStack.getItem();
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+        EquipmentSlot slot = EquipmentSlot.MAINHAND;
 
         message.append(Component.translatable("command.atfw.debug.modifiers.header").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         message.append("\n\n").append(Component.translatable("command.atfw.debug.modifiers.held_item", id));
-        message.append("\n").append(Component.translatable("command.atfw.debug.modifiers.equipment_slot"));
+        message.append("\n").append(Component.translatable("command.atfw.debug.modifiers.equipment_slot", slot.getName()));
 
         if(modifiers.isEmpty()) {
-            source.sendFailure(Component.translatable("command.atfw.debug.modifiers.no_modifiers"));
-            return 0;
+            source.sendSuccess(() ->
+                    Component.translatable("command.atfw.debug.modifiers.no_modifiers"), false);
+
+            return 1;
         }
 
         // Get all attribute/modifier pair

@@ -41,7 +41,7 @@
   "command.atfw.debug.modifiers.empty_hand": "You are not holding an item",
   "command.atfw.debug.modifiers.header": "[ATFW] Modifier Information",
   "command.atfw.debug.modifiers.held_item": "Item: %s",
-  "command.atfw.debug.modifiers.equipment_slot": "Slot: MAINHAND",
+  "command.atfw.debug.modifiers.equipment_slot": "Slot: %s",
   "command.atfw.debug.modifiers.no_modifiers": "This item doesn't have any mainhand modifiers",
   "command.atfw.debug.modifiers.attribute_name": "%s",
   "command.atfw.debug.modifiers.attribute_modifier": "Modifier: %s",
