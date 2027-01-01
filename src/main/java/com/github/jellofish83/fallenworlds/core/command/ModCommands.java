@@ -5,6 +5,7 @@ import com.github.jellofish83.fallenworlds.core.registry.ModItemTags;
 import com.github.jellofish83.fallenworlds.core.util.NumberFormatting;
 import com.github.jellofish83.fallenworlds.equipment.definition.WeaponDefinition;
 import com.github.jellofish83.fallenworlds.player.classsystem.PlayerClass;
+import com.google.common.collect.Multimap;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSource;
@@ -16,14 +17,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.entries.CompositeEntryBase;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.registries.ForgeRegistries;
-import org.w3c.dom.Attr;
 
+import java.util.Map;
 import java.util.Optional;
 
 public class ModCommands {
@@ -40,7 +44,8 @@ public class ModCommands {
                                                 .executes(context ->
                                                         inspectWeapon(context.getSource(), ResourceLocationArgument.getId(context, "id")))))
                         .then(Commands.literal("held").executes(context -> inspectHeldItem(context.getSource())))
-                        .then(Commands.literal("attributes").executes(context -> inspectAttributes(context.getSource())))));
+                        .then(Commands.literal("attributes").executes(context -> inspectAttributes(context.getSource())))
+                        .then(Commands.literal("modifiers").executes(context -> inspectModifiers(context.getSource())))));
     }
 
     private static int listWeapons(CommandSourceStack source) {
@@ -142,32 +147,32 @@ public class ModCommands {
         float maxHealth = player.getMaxHealth();
 
         message.append("\n\n")
-                .append(Component.translatable("command.atfw.debug.attributes.health", currentHealth, maxHealth));
+                .append(Component.translatable("command.atfw.debug.attributes.health", NumberFormatting.format(currentHealth), NumberFormatting.format(maxHealth)));
 
         double baseAttackDamage = player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
         double currentAttackDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 
-        message.append("\n").append(Component.translatable("command.atfw.debug.attack_damage")).append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.base_damage", baseAttackDamage));
+        message.append("\n").append(Component.translatable("command.atfw.debug.attributes.attack_damage")).append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.base_damage", NumberFormatting.format(baseAttackDamage)));
         message.append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.current_damage", currentAttackDamage));
+                .append(Component.translatable("command.atfw.debug.attributes.current_damage", NumberFormatting.format(currentAttackDamage)));
 
         double baseAttackSpeed = player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
         double currentAttackSpeed = player.getAttributeValue(Attributes.ATTACK_SPEED);
 
-        message.append("\n").append(Component.translatable("command.atfw.debug.attack_speed")).append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.base_attack_speed", baseAttackSpeed));
+        message.append("\n").append(Component.translatable("command.atfw.debug.attributes.attack_speed")).append("\n")
+                .append(Component.translatable("command.atfw.debug.attributes.base_attack_speed", NumberFormatting.format(baseAttackSpeed)));
         message.append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.current_attack_speed", currentAttackSpeed));
+                .append(Component.translatable("command.atfw.debug.attributes.current_attack_speed", NumberFormatting.format(currentAttackSpeed)));
 
         double currentArmor = player.getAttributeValue(Attributes.ARMOR);
 
-        message.append("\n").append(Component.translatable("command.atfw.debug.attributes.armor", currentArmor));
+        message.append("\n").append(Component.translatable("command.atfw.debug.attributes.armor", NumberFormatting.format(currentArmor)));
 
         double currentArmorToughness = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
 
         message.append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.armor_toughness", currentArmorToughness));
+                .append(Component.translatable("command.atfw.debug.attributes.armor_toughness", NumberFormatting.format(currentArmorToughness)));
 
         double currentKBResistance = player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
 
@@ -177,12 +182,56 @@ public class ModCommands {
         double currentSpeed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
 
         message.append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.speed", NumberFormatting.format(currentSpeed)));
+                .append(Component.translatable("command.atfw.debug.attributes.speed", NumberFormatting.format(currentSpeed, 4)));
 
         double currentLuck = player.getAttributeValue(Attributes.LUCK);
 
         message.append("\n")
-                .append(Component.translatable("command.atfw.debug.attributes.luck", currentLuck));
+                .append(Component.translatable("command.atfw.debug.attributes.luck", NumberFormatting.format(currentLuck)));
+
+        source.sendSuccess(() -> message, false);
+
+        return 1;
+    }
+
+    public static int inspectModifiers(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ItemStack itemStack = player.getMainHandItem();
+
+        if(itemStack.isEmpty()) {
+            source.sendFailure(Component.translatable("command.atfw.debug.modifiers.empty_hand"));
+            return 0;
+        }
+
+        Multimap<Attribute, AttributeModifier> modifiers = itemStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+        MutableComponent message = Component.empty();
+        Item item = itemStack.getItem();
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+
+        message.append(Component.translatable("command.atfw.debug.modifiers.header").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        message.append("\n\n").append(Component.translatable("command.atfw.debug.modifiers.held_item", id));
+        message.append("\n").append(Component.translatable("command.atfw.debug.modifiers.equipment_slot"));
+
+        if(modifiers.isEmpty()) {
+            source.sendFailure(Component.translatable("command.atfw.debug.modifiers.no_modifiers"));
+            return 0;
+        }
+
+        // Get all attribute/modifier pair
+        for(Map.Entry<Attribute, AttributeModifier> entry : modifiers.entries()) {
+            Attribute attribute = entry.getKey();
+            AttributeModifier attributeModifier = entry.getValue();
+            Component attributeName = Component.translatable(attribute.getDescriptionId());
+
+            message.append("\n\n")
+                    .append(Component.translatable("command.atfw.debug.modifiers.attribute_name", attributeName));
+            message.append("\n")
+                    .append(Component.translatable("command.atfw.debug.modifiers.attribute_modifier", attributeModifier.getName()));
+            message.append("\n")
+                    .append(Component.translatable("command.atfw.debug.modifiers.modifier_amount", NumberFormatting.format(attributeModifier.getAmount())));
+            message.append("\n")
+                    .append(Component.translatable("command.atfw.debug.modifiers.operation", attributeModifier.getOperation()));
+        }
 
         source.sendSuccess(() -> message, false);
 

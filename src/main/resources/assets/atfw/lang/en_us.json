@@ -26,10 +26,10 @@
 
   "command.atfw.debug.attributes.header": "[ATFW] Attributes Information",
   "command.atfw.debug.attributes.health": "Current Health: %s / %s",
-  "command.atfw.debug.attack_damage": "Attack Damage",
+  "command.atfw.debug.attributes.attack_damage": "Attack Damage",
   "command.atfw.debug.attributes.base_damage": "Base Damage: %s",
   "command.atfw.debug.attributes.current_damage": "Current Damage: %s",
-  "command.atfw.debug.attack_speed": "Attack Speed",
+  "command.atfw.debug.attributes.attack_speed": "Attack Speed",
   "command.atfw.debug.attributes.base_attack_speed": "Base Attack Speed: %s",
   "command.atfw.debug.attributes.current_attack_speed": "Current Attack Speed: %s",
   "command.atfw.debug.attributes.armor": "Current Armor: %s",
@@ -37,6 +37,17 @@
   "command.atfw.debug.attributes.knockback_resistance": "Current Knockback Resistance: %s",
   "command.atfw.debug.attributes.speed": "Current Speed: %s",
   "command.atfw.debug.attributes.luck": "Current Luck: %s",
+
+  "command.atfw.debug.modifiers.empty_hand": "You are not holding an item",
+  "command.atfw.debug.modifiers.header": "[ATFW] Modifier Information",
+  "command.atfw.debug.modifiers.held_item": "Item: %s",
+  "command.atfw.debug.modifiers.equipment_slot": "Slot: MAINHAND",
+  "command.atfw.debug.modifiers.no_modifiers": "This item doesn't have any mainhand modifiers",
+  "command.atfw.debug.modifiers.attribute_name": "%s",
+  "command.atfw.debug.modifiers.attribute_modifier": "Modifier: %s",
+  "command.atfw.debug.modifiers.modifier_amount": "Amount: %s",
+  "command.atfw.debug.modifiers.operation": "Operation: %s",
+
 
   "class.atfw.warrior": "Warrior",
   "class.atfw.sword_cultivator": "Sword Cultivator",
