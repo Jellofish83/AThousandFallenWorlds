@@ -21,6 +21,7 @@ public class ModItemTags {
     public static final TagKey<Item> HEAVY_MELEE_WEAPONS = create("weapon_types/heavy_melee");
 
     static {
+        // Creates a tag identifier for each class
         for (PlayerClass playerClass : PlayerClass.values()) {
             WEAPONS.put(
                     playerClass,

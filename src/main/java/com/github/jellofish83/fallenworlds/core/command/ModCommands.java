@@ -64,55 +64,52 @@ public class ModCommands {
     private static int inspectHeldItem(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ItemStack itemStack = player.getMainHandItem();
-        Item item = itemStack.getItem();
 
-        source.sendSuccess(() -> Component.literal("Item: " + itemStack), false);
+        if (itemStack.isEmpty()) {
+            source.sendFailure(Component.literal("You are not holding an item"));
 
-        if(itemStack.isEmpty()) {
-            source.sendFailure(Component.literal("Player is not holding a weapon"));
             return 0;
         }
 
+        Item item = itemStack.getItem();
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
-        int remainingDurability = itemStack.getMaxDamage() - itemStack.getDamageValue();
 
-        source.sendSuccess(() -> Component.literal("Registry ID: " + id + "\nDurability: " + remainingDurability), false);
+        if (id == null) {
+            source.sendFailure(Component.literal("Unable to retrieve item registry ID."));
 
-        if(itemStack.getTag().equals(PlayerClass.WARRIOR)) {
-            source.sendSuccess(() -> Component.literal("Warrior Weapon: true"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("Warrior Weapon: false"), false);
+            return 0;
         }
 
-        if(itemStack.getTag().equals(PlayerClass.MAGE)) {
-            source.sendSuccess(() -> Component.literal("Mage Weapon: true"), false);
+        StringBuilder message = new StringBuilder();
+
+        message.append("[ATFW] Held Item Information");
+        message.append("\nItem: ").append(itemStack.getHoverName().getString());
+        message.append("\nRegistry ID: ").append(id);
+        message.append("\nCount: ").append(itemStack.getCount());
+
+        if (itemStack.isDamageableItem()) {
+            int maximumDurability = itemStack.getMaxDamage();
+            int remainingDurability = maximumDurability - itemStack.getDamageValue();
+
+            message.append("\nDurability: ").append(remainingDurability).append(" / ").append(maximumDurability);
         } else {
-            source.sendSuccess(() -> Component.literal("Mage Weapon: false"), false);
+            message.append("\nDurability: N/A");
         }
 
-        if(itemStack.is(ModItemTags.HEAVY_MELEE_WEAPONS)) {
-            source.sendSuccess(() -> Component.literal("Heavy Melee: true"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("Heavy Melee: false"), false);
+        message.append("\n\nClass Type");
+
+        for (PlayerClass playerClass : PlayerClass.values()) {
+            boolean compatible = itemStack.is(ModItemTags.weapon(playerClass));
+
+            message.append("\n").append(playerClass.getId()).append(": ").append(compatible);
         }
 
-        if(itemStack.is(ModItemTags.ENERGY_WEAPONS)) {
-            source.sendSuccess(() -> Component.literal("Energy Weapon: true"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("Energy Weapon: false"), false);
-        }
+        message.append("\n\nWeapon Type");
 
-        if(itemStack.is(ModItemTags.QI_WEAPONS)) {
-            source.sendSuccess(() -> Component.literal("Qi Weapon: true"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("Qi Weapon: false"), false);
-        }
-
-        if(ModDefinitions.WEAPONS.contains(id)) {
-            source.sendSuccess(() -> Component.literal("Weapon Definition: found"), false);
-        } else {
-            source.sendSuccess(() -> Component.literal("Weapon Definition: not found"), false);
-        }
+        message.append("\nHeavy Melee: ").append(itemStack.is(ModItemTags.HEAVY_MELEE_WEAPONS));
+        message.append("\nEnergy Weapon: ").append(itemStack.is(ModItemTags.ENERGY_WEAPONS));
+        message.append("\nQi Weapon: ").append(itemStack.is(ModItemTags.QI_WEAPONS));
+        source.sendSuccess(() -> Component.literal(message.toString()), false);
 
         return 1;
     }
